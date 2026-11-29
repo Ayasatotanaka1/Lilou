@@ -8,7 +8,7 @@ import { saveResults } from '../../actions';
 export const dynamic = 'force-dynamic';
 
 export default async function Bilan({ params, searchParams }) {
-  const { supabase } = await requireUser(['veto', 'admin']);
+  const { supabase } = await requireUser(['veto', 'admin'], { view: true });
   const { data: b } = await supabase
     .from('bookings')
     .select('*, pets(id, name, species, breed, birth_year, weight_kg), profiles(full_name, email, phone)')
