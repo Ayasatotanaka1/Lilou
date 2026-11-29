@@ -1,16 +1,22 @@
 import Link from 'next/link';
 import Msg from '@/components/Msg';
+import ClientTabs from '@/components/ClientTabs';
 import { requireUser } from '@/lib/auth';
 import { PLANS, STATUS_FR, dateFr } from '@/lib/offres';
 import { addPet, cancelBooking } from './actions';
 import { getContent } from '@/lib/content';
+import InterfaceEditor from '@/components/InterfaceEditor';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EspaceClient({ searchParams }) {
-  const { supabase, user, profile } = await requireUser(['client', 'admin']);
-  await supabase.from('events').insert({ user_id: user.id, kind: 'visite' });
-  await supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', user.id);
+  const { supabase, user, profile, viewer } = await requireUser(['client', 'admin'], { view: true });
+  // On ne compte pas les visites de l'équipe Lilou en aperçu
+  if (!viewer && profile.role === 'client') {
+    await supabase.from('events').insert({ user_id: user.id, kind: 'visite' });
+    await supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', user.id);
+  }
+  const canEdit = (viewer || profile).role === 'admin';
 
   const [{ data: pets }, { data: bookings }, { data: forfaits }, { data: results }] = await Promise.all([
     supabase.from('pets').select('*').eq('owner_id', user.id).order('created_at'),
@@ -36,13 +42,11 @@ export default async function EspaceClient({ searchParams }) {
 
   return (
     <>
-      <div className="tabs">
-        <Link href="/app">Accueil</Link>
-        <Link href="/app/reserver">Réserver un bilan</Link>
-        <Link href="/app/compte">Mon compte</Link>
-      </div>
+      {canEdit && searchParams?.edition === '1' && <InterfaceEditor group="client" content={content} path="/app" />}
+      <ClientTabs />
       <Msg searchParams={searchParams} />
-      <h1>Bonjour {profile?.full_name?.split(' ')[0] || ''}</h1>
+      <h1>{content.client.bonjour} {profile?.full_name?.split(' ')[0] || ''}</h1>
+      {content.client.intro && <p>{content.client.intro}</p>}
 
       {(bookings || [])
         .filter((b) => b.status === 'paid' && new Date(b.slots?.starts_at).getTime() > now)
@@ -67,9 +71,9 @@ export default async function EspaceClient({ searchParams }) {
 
       {active.length === 0 ? (
         <div className="card">
-          <h3>Aucun forfait actif</h3>
-          <p className="muted">Réservez un bilan pour débloquer les résultats et les recommandations au quotidien.</p>
-          <Link className="btn" href="/app/reserver">Réserver un bilan</Link>
+          <h3>{content.client.vide_titre}</h3>
+          <p className="muted">{content.client.vide_texte}</p>
+          <Link className="btn" href="/app/reserver">{content.client.vide_bouton}</Link>
         </div>
       ) : (
         <div className="card">
@@ -95,7 +99,7 @@ export default async function EspaceClient({ searchParams }) {
           {(plan.client_recos?.food_minus || []).length > 0 && (
             <p><b>À éviter :</b> {plan.client_recos.food_minus.join(', ')}</p>
           )}
-          <p className="muted">Conseils validés par votre vétérinaire. Avant de changer d’aliment, demandez-lui son avis.</p>
+          <p className="muted">{content.client.plan_note}</p>
         </div>
       )}
 
