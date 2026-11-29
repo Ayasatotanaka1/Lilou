@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { stripe } from '@/lib/stripe';
-import { PLANS, MONTHLY } from '@/lib/offres';
+import { PLANS, getPricing } from '@/lib/offres';
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL;
 const back = (msg) => redirect(`/app/reserver?err=${encodeURIComponent(msg)}`);
@@ -40,7 +40,8 @@ export async function createCheckout(formData) {
     .select('id')
     .single();
 
-  const p = PLANS[plan];
+  const pricing = await getPricing(supabase);
+  const p = pricing.plans[plan];
   const common = {
     customer_email: user.email,
     locale: 'fr',
@@ -84,7 +85,7 @@ export async function createCheckout(formData) {
                 quantity: 1,
                 price_data: {
                   currency: 'eur',
-                  unit_amount: MONTHLY,
+                  unit_amount: pricing.monthly,
                   recurring: { interval: 'month' },
                   product_data: { name: 'Suivi Lilou · 12 mensualités' },
                 },

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Msg from '@/components/Msg';
 import { requireUser } from '@/lib/auth';
-import { PLANS, eur, dateFr } from '@/lib/offres';
+import { eur, dateFr, getPricing } from '@/lib/offres';
 import { createCheckout } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function Reserver({ searchParams }) {
   const { supabase, user, profile } = await requireUser(['client', 'admin']);
   const cp = (searchParams?.cp || profile?.postal_code || '').trim();
+  const pricing = await getPricing(supabase);
   const in14 = new Date(Date.now() + 14 * 24 * 3600 * 1000).toISOString();
 
   const [{ data: pets }, { data: clinics }, { data: slots }] = await Promise.all([
@@ -64,15 +65,20 @@ export default async function Reserver({ searchParams }) {
           </div>
           <div className="card">
             <h3>2. Le forfait</h3>
-            {Object.entries(PLANS).map(([k, p], i) => (
+            {Object.entries(pricing.plans).map(([k, p], i) => (
               <label className="check" key={k}>
                 <input type="radio" name="plan" value={k} defaultChecked={i === 0} required /> {p.nom} : {p.bilan} + 12 mois de suivi · {eur(p.once)}
               </label>
             ))}
             <h3 style={{ marginTop: 16 }}>3. Comment payer ?</h3>
             <label className="check"><input type="radio" name="pay_mode" value="once" defaultChecked required /> En une fois (prix ci-dessus)</label>
-            <label className="check"><input type="radio" name="pay_mode" value="two" required /> En deux temps : le bilan maintenant, puis 6,67 €/mois pendant 12 mois</label>
-            <p className="muted">En deux temps : Essentiel 160 € + 12 × 6,67 € (240 €), Complet 260 € + 12 × 6,67 € (340 €).</p>
+            <label className="check"><input type="radio" name="pay_mode" value="two" required /> En deux temps : le bilan maintenant, puis {eur(pricing.monthly)}/mois pendant 12 mois</label>
+            <p className="muted">
+              En deux temps :{' '}
+              {Object.values(pricing.plans)
+                .map((p) => `${p.nom.replace('Lilou ', '')} ${eur(p.base)}${p.second ? ` + ${eur(p.second)} au 2e bilan` : ''} + 12 × ${eur(pricing.monthly)} (${eur(p.total)})`)
+                .join(' · ')}
+            </p>
           </div>
           <div className="card">
             <h3>4. Le vétérinaire et le créneau</h3>
