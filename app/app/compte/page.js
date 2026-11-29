@@ -3,11 +3,13 @@ import Msg from '@/components/Msg';
 import { requireUser } from '@/lib/auth';
 import { eur } from '@/lib/offres';
 import { updateProfile, markDeceased, deleteAccount } from '../actions';
+import { getContent } from '@/lib/content';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Compte({ searchParams }) {
   const { supabase, user, profile } = await requireUser(['client', 'admin']);
+  const content = await getContent(supabase);
   const [{ data: pets }, { data: payments }] = await Promise.all([
     supabase.from('pets').select('*').eq('owner_id', user.id).order('created_at'),
     supabase.from('payments').select('*').eq('client_id', user.id).order('created_at', { ascending: false }),
@@ -76,10 +78,10 @@ export default async function Compte({ searchParams }) {
       </div>
       <div className="card">
         <h3>Aide</h3>
-        <p><b>Mon animal doit-il être à jeun ?</b> Oui, sauf avis contraire du véto : pas de repas après 20 h la veille, l’eau reste autorisée.</p>
-        <p><b>Puis-je annuler ?</b> Oui, gratuitement jusqu’à 24 h avant, depuis l’accueil.</p>
-        <p><b>Lilou peut-il me donner un avis médical ?</b> Non : votre vétérinaire reste votre interlocuteur pour la santé de votre animal.</p>
-        <p className="muted">Une autre question : [email de contact Lilou]</p>
+        {content.faq.items.map((f, i) => (
+          <p key={i}><b>{f.q}</b> {f.r}</p>
+        ))}
+        <p className="muted">{content.infos.contact}</p>
       </div>
     </>
   );
