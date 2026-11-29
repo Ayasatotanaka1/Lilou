@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Msg from '@/components/Msg';
 import VetTabs from '@/components/VetTabs';
 import { requireUser } from '@/lib/auth';
-import { PLANS, FEES, eur, dateFr } from '@/lib/offres';
+import { PLANS, eur, dateFr, getPricing } from '@/lib/offres';
 import { markSampled } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +30,8 @@ export default async function EspaceVeto({ searchParams }) {
   const toValidate = (bookings || []).filter((b) => b.status === 'sampled');
   const month = new Date().toISOString().slice(0, 7);
   const doneThisMonth = (bookings || []).filter((b) => b.status === 'validated' && (b.validated_at || '').startsWith(month));
-  const owed = doneThisMonth.reduce((s, b) => s + FEES.veto[b.plan], 0);
+  const { fees } = await getPricing(supabase);
+  const owed = doneThisMonth.reduce((s, b) => s + fees.veto[b.plan], 0);
   const who = (b) => `${b.pets?.name} · ${b.profiles?.full_name || 'client'}`;
 
   return (
