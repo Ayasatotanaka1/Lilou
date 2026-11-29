@@ -1,6 +1,6 @@
 import AdminTabs from '@/components/AdminTabs';
 import { requireUser } from '@/lib/auth';
-import { FEES, PLANS, eur } from '@/lib/offres';
+import { PLANS, eur, getPricing } from '@/lib/offres';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,12 +29,13 @@ export default async function Paiements({ searchParams }) {
     supabase.from('payments').select('amount_cents, kind, created_at').gte('created_at', start).lt('created_at', end),
   ]);
 
+  const { fees } = await getPricing(supabase);
   const byClinic = {};
   for (const b of bookings || []) {
     const c = (byClinic[b.clinic_id] = byClinic[b.clinic_id] || { name: b.clinics?.name, counts: {}, vet: 0, lab: 0 });
     c.counts[b.plan] = (c.counts[b.plan] || 0) + 1;
-    c.vet += FEES.veto[b.plan];
-    c.lab += FEES.labo[b.plan];
+    c.vet += fees.veto[b.plan];
+    c.lab += fees.labo[b.plan];
   }
   const list = Object.entries(byClinic).map(([id, c]) => ({ id, ...c, contract: (contracts || []).find((x) => x.clinic_id === id) }));
   const totVet = list.reduce((s, c) => s + c.vet, 0);
