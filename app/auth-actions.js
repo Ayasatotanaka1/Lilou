@@ -2,7 +2,8 @@
 
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { passwordProblem } from '@/lib/auth';
+import { cookies } from 'next/headers';
+import { passwordProblem, PREVIEW_COOKIE } from '@/lib/auth';
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL;
 const back = (path, msg, err = false) => redirect(`${path}?${err ? 'err' : 'msg'}=${encodeURIComponent(msg)}`);
@@ -80,5 +81,6 @@ export async function verifySmsCode(formData) {
 export async function logout() {
   const supabase = createClient();
   await supabase.auth.signOut();
+  cookies().delete(PREVIEW_COOKIE);
   redirect('/');
 }

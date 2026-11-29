@@ -2,7 +2,9 @@ import './globals.css';
 import Link from 'next/link';
 import Logo from '@/components/Logo';
 import { createClient } from '@/lib/supabase/server';
-import { homeFor } from '@/lib/auth';
+import { cookies } from 'next/headers';
+import { homeFor, PREVIEW_COOKIE } from '@/lib/auth';
+import { stopPreview } from '@/app/admin/apercu-actions';
 import { logout } from '@/app/auth-actions';
 
 export const metadata = {
@@ -16,9 +18,15 @@ export default async function RootLayout({ children }) {
     data: { user },
   } = await supabase.auth.getUser();
   let role = null;
+  let preview = null;
   if (user) {
     const { data } = await supabase.from('profiles').select('role').eq('id', user.id).single();
     role = data?.role;
+    const pid = role === 'admin' ? cookies().get(PREVIEW_COOKIE)?.value : null;
+    if (pid) {
+      const { data: t } = await supabase.from('profiles').select('full_name, email, role').eq('id', pid).single();
+      preview = t;
+    }
   }
   return (
     <html lang="fr">
@@ -30,6 +38,19 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body>
+        {preview && (
+          <div className="previewbar" role="status">
+            <span>
+              Aperçu de l’espace {preview.role === 'client' ? 'client' : 'vétérinaire'} de <b>{preview.full_name || preview.email}</b> · lecture seule
+            </span>
+            <span className="acts">
+              <a href={preview.role === 'client' ? '/app?edition=1' : '/veto?edition=1'}>Modifier les textes</a>
+              <form action={stopPreview}>
+                <button className="link">Quitter l’aperçu</button>
+              </form>
+            </span>
+          </div>
+        )}
         <header className="top">
           <Link href="/" aria-label="Accueil Lilou" className="brand">
             <Logo height={40} />

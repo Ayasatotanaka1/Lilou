@@ -50,6 +50,11 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .note { background: var(--warnbg); border-radius: 14px; padding: 14px; margin: 12px 0; }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 24px; }
 .tabs a { border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; font-weight: 700; color: var(--ink); text-decoration: none; background: var(--panel); }
+.tabs a:hover { border-color: var(--coral); }
+.tabs a.active { background: var(--coral); border-color: var(--coral); color: var(--ink); }
+.previewbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--ink); color: var(--bg); padding: 10px max(4vw, 16px); font-size: 15px; }
+.previewbar a, .previewbar .link { color: var(--bg); text-decoration: underline; }
+.previewbar .acts { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .slot { display: inline-flex; align-items: center; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; margin: 4px 4px 0 0; font-weight: 700; cursor: pointer; }
 .slot input { margin-right: 6px; }
 .scroll { overflow-x: auto; }

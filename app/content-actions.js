@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/auth';
-import { getContent } from '@/lib/content';
+import { getContent, INTERFACE_FIELDS } from '@/lib/content';
 
 const EDIT = '/?edition=1';
 const back = (msg, err = false) => redirect(`${EDIT}&${err ? 'err' : 'msg'}=${encodeURIComponent(msg)}`);
@@ -68,4 +68,24 @@ export async function toggleSection(formData) {
   const error = await save(supabase, { ...cur, sections });
   if (error) back('Modification impossible.', true);
   back('Bloc mis à jour.');
+}
+
+// Textes des espaces client et vétérinaire, modifiés depuis l'aperçu
+export async function saveInterfaceTexts(formData) {
+  const { supabase } = await requireUser(['admin']);
+  const group = String(formData.get('group'));
+  const path = String(formData.get('path') || '/admin/apercu');
+  const fields = INTERFACE_FIELDS[group];
+  const go = (m, err = false) => redirect(`${path}?edition=1&${err ? 'err' : 'msg'}=${encodeURIComponent(m)}`);
+  if (!fields) go('Groupe de textes inconnu.', true);
+  const cur = await getContent(supabase);
+  const vals = { ...cur[group] };
+  for (const [k] of fields) vals[k] = String(formData.get(k) ?? '').trim();
+  const next = { ...cur, [group]: vals };
+  if (group === 'client' && formData.has('infos.jeune')) next.infos = { ...cur.infos, jeune: String(formData.get('infos.jeune')).trim() };
+  const error = await save(supabase, next);
+  revalidatePath('/veto');
+  revalidatePath('/app/reserver');
+  if (error) go('Enregistrement impossible.', true);
+  go('Textes enregistrés : ils sont en ligne.');
 }
