@@ -1,13 +1,18 @@
 import Link from 'next/link';
 import Msg from '@/components/Msg';
+import ClientTabs from '@/components/ClientTabs';
 import { requireUser } from '@/lib/auth';
 import { eur, dateFr, getPricing } from '@/lib/offres';
 import { createCheckout } from './actions';
+import { getContent } from '@/lib/content';
+import InterfaceEditor from '@/components/InterfaceEditor';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Reserver({ searchParams }) {
-  const { supabase, user, profile } = await requireUser(['client', 'admin']);
+  const { supabase, user, profile, viewer } = await requireUser(['client', 'admin'], { view: true });
+  const content = await getContent(supabase);
+  const canEdit = (viewer || profile).role === 'admin';
   const cp = (searchParams?.cp || profile?.postal_code || '').trim();
   const pricing = await getPricing(supabase);
   const in14 = new Date(Date.now() + 14 * 24 * 3600 * 1000).toISOString();
@@ -32,12 +37,10 @@ export default async function Reserver({ searchParams }) {
 
   return (
     <>
-      <div className="tabs">
-        <Link href="/app">Accueil</Link>
-        <Link href="/app/reserver">Réserver un bilan</Link>
-        <Link href="/app/compte">Mon compte</Link>
-      </div>
-      <h1>Réserver un bilan</h1>
+      {canEdit && searchParams?.edition === '1' && <InterfaceEditor group="client" content={content} path="/app/reserver" />}
+      <ClientTabs />
+      <h1>{content.client.reserver_titre}</h1>
+      {content.client.reserver_intro && <p>{content.client.reserver_intro}</p>}
       <Msg searchParams={searchParams} />
 
       <form method="get" className="card" style={{ display: 'flex', gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
