@@ -58,3 +58,8 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .kpi b { display: block; font-family: Rubik, Arial, sans-serif; font-size: 28px; }
 .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .row:last-child { border-bottom: 0; }
+.editbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--warnbg); border-radius: 14px; padding: 12px 16px; margin: 0 0 16px; }
+.editbar.sticky { position: sticky; top: 8px; z-index: 5; box-shadow: 0 6px 20px -12px rgba(30, 43, 47, 0.5); }
+.card.edit { border: 2px dashed var(--coral); }
+.subedit { border-left: 3px solid var(--line); padding-left: 12px; margin-top: 8px; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
