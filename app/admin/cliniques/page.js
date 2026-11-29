@@ -19,6 +19,16 @@ export default async function Cliniques({ searchParams }) {
       <AdminTabs />
       <h1>Cliniques et vétérinaires</h1>
       <Msg searchParams={searchParams} />
+      {searchParams?.link && (
+        <div className="card" style={{ borderColor: 'var(--coral)', borderWidth: 2 }}>
+          <h3>Lien à envoyer au vétérinaire</h3>
+          <input readOnly value={searchParams.link} aria-label="Lien d’accès" />
+          <p className="muted">
+            Copiez ce lien et envoyez-le par email ou par message. Il permet de choisir son mot de passe, ne sert qu’une fois
+            et expire au bout d’une heure. Expiré ? Recréez l’invitation avec le même email.
+          </p>
+        </div>
+      )}
       <div className="card scroll">
         <table>
           <thead>
@@ -88,8 +98,8 @@ export default async function Cliniques({ searchParams }) {
             <option value="veto">Vétérinaire (valide les bilans, signe le contrat)</option>
             <option value="asv">Assistant (agenda et tubes, sans accès aux résultats)</option>
           </select>
-          <button className="btn">Envoyer l’invitation</button>
-          <p className="muted">La personne reçoit un email pour choisir son mot de passe, puis signe le contrat en ligne.</p>
+          <button className="btn">Créer l’accès</button>
+          <p className="muted">Un lien s’affiche en haut de la page : envoyez-le à la personne pour qu’elle choisisse son mot de passe, puis signe le contrat en ligne.</p>
         </form>
       </div>
     </>
