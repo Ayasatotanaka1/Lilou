@@ -6,7 +6,7 @@ import { dateFr } from '@/lib/offres';
 export const dynamic = 'force-dynamic';
 
 export default async function Resultats({ params }) {
-  const { supabase, user } = await requireUser(['client', 'admin']);
+  const { supabase, user } = await requireUser(['client', 'admin'], { view: true });
   const { data: r } = await supabase
     .from('results')
     .select('*, bookings!inner(client_id, pets(name), clinics(name))')
