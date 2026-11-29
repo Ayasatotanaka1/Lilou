@@ -3,6 +3,7 @@ import Msg from '@/components/Msg';
 import { requireUser } from '@/lib/auth';
 import { PLANS, STATUS_FR, dateFr } from '@/lib/offres';
 import { addPet, cancelBooking } from './actions';
+import { getContent } from '@/lib/content';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,7 @@ export default async function EspaceClient({ searchParams }) {
       .limit(1),
   ]);
   const plan = results?.[0];
+  const content = await getContent(supabase);
   const active = (forfaits || []).filter((f) => f.status === 'active' || f.status === 'late');
   const now = Date.now();
 
@@ -50,7 +52,7 @@ export default async function EspaceClient({ searchParams }) {
             <p>{b.clinics?.name}, {b.clinics?.address} · {dateFr(b.slots.starts_at)} · {PLANS[b.plan]?.nom}</p>
             <div className="note">
               <b>À jeun avant la prise de sang</b>
-              <div>Pas de repas après 20 h la veille. L’eau reste autorisée.</div>
+              <div>{content.infos.jeune}</div>
             </div>
             {new Date(b.slots.starts_at).getTime() - now > 24 * 3600 * 1000 ? (
               <form action={cancelBooking}>
