@@ -4,15 +4,28 @@ import VetTabs from '@/components/VetTabs';
 import { requireUser } from '@/lib/auth';
 import { PLANS, eur, dateFr, getPricing } from '@/lib/offres';
 import { markSampled } from './actions';
+import { getContent } from '@/lib/content';
+import InterfaceEditor from '@/components/InterfaceEditor';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EspaceVeto({ searchParams }) {
-  const { supabase, user, profile } = await requireUser(['veto', 'asv', 'admin']);
+  const { supabase, user, profile, viewer } = await requireUser(['veto', 'asv', 'admin'], { view: true });
+  const content = await getContent(supabase);
+  const canEdit = (viewer || profile).role === 'admin';
+  const editor = canEdit && searchParams?.edition === '1' ? <InterfaceEditor group="veto" content={content} path="/veto" /> : null;
   const { data: memberships } = await supabase.from('clinic_members').select('clinic_id, role, clinics(name)').eq('user_id', user.id);
   const clinicIds = (memberships || []).map((m) => m.clinic_id);
   if (clinicIds.length === 0)
-    return <p className="card">Votre compte n’est rattaché à aucune clinique. Contactez l’équipe Lilou.</p>;
+    return (
+      <>
+        {editor}
+        {canEdit && !viewer && (
+          <p className="note">Vous êtes admin : pour voir l’espace d’un vétérinaire, passez par <Link href="/admin/apercu">Admin › Aperçu client et véto</Link>.</p>
+        )}
+        <p className="card">{content.veto.sans_clinique}</p>
+      </>
+    );
 
   const [{ data: contracts }, { data: bookings }] = await Promise.all([
     supabase.from('contracts').select('clinic_id').in('clinic_id', clinicIds),
@@ -36,8 +49,10 @@ export default async function EspaceVeto({ searchParams }) {
 
   return (
     <>
+      {editor}
       <VetTabs />
-      <h1>Espace vétérinaire</h1>
+      <h1>{content.veto.titre}</h1>
+      {content.veto.intro && <div className="note">{content.veto.intro}</div>}
       <Msg searchParams={searchParams} />
       {unsigned.length > 0 && (
         <div className="note">
@@ -52,7 +67,7 @@ export default async function EspaceVeto({ searchParams }) {
       </div>
 
       <div className="card">
-        <h3>Rendez-vous à venir</h3>
+        <h3>{content.veto.rdv_titre}</h3>
         {upcoming.length === 0 && <p className="muted">Aucun rendez-vous.</p>}
         {upcoming.map((b) => (
           <div className="row" key={b.id} style={{ flexWrap: 'wrap' }}>
@@ -71,7 +86,7 @@ export default async function EspaceVeto({ searchParams }) {
 
       {isVet && (
         <div className="card">
-          <h3>Bilans à valider</h3>
+          <h3>{content.veto.valider_titre}</h3>
           {toValidate.length === 0 && <p className="muted">Rien à valider.</p>}
           {toValidate.map((b) => (
             <div className="row" key={b.id}>
