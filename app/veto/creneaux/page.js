@@ -9,7 +9,7 @@ const HOURS = ['08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '1
 const STATUS = { open: 'Ouvert', held: 'Paiement en cours', booked: 'Réservé', closed: 'Fermé' };
 
 export default async function Creneaux({ searchParams }) {
-  const { supabase, user } = await requireUser(['veto', 'asv', 'admin']);
+  const { supabase, user } = await requireUser(['veto', 'asv', 'admin'], { view: true });
   const { data: memberships } = await supabase.from('clinic_members').select('clinic_id, clinics(name)').eq('user_id', user.id);
   const ids = (memberships || []).map((m) => m.clinic_id);
   const { data: slots } = ids.length
