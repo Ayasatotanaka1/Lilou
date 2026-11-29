@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Msg from '@/components/Msg';
+import ClientTabs from '@/components/ClientTabs';
 import { requireUser } from '@/lib/auth';
 import { eur } from '@/lib/offres';
 import { updateProfile, markDeceased, deleteAccount } from '../actions';
@@ -8,7 +9,7 @@ import { getContent } from '@/lib/content';
 export const dynamic = 'force-dynamic';
 
 export default async function Compte({ searchParams }) {
-  const { supabase, user, profile } = await requireUser(['client', 'admin']);
+  const { supabase, user, profile } = await requireUser(['client', 'admin'], { view: true });
   const content = await getContent(supabase);
   const [{ data: pets }, { data: payments }] = await Promise.all([
     supabase.from('pets').select('*').eq('owner_id', user.id).order('created_at'),
@@ -16,11 +17,7 @@ export default async function Compte({ searchParams }) {
   ]);
   return (
     <>
-      <div className="tabs">
-        <Link href="/app">Accueil</Link>
-        <Link href="/app/reserver">Réserver un bilan</Link>
-        <Link href="/app/compte">Mon compte</Link>
-      </div>
+      <ClientTabs />
       <h1>Mon compte</h1>
       <Msg searchParams={searchParams} />
       <div className="grid">
