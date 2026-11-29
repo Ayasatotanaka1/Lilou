@@ -1,12 +1,17 @@
-import Link from 'next/link';
+import Tabs from './Tabs';
 
 export default function AdminTabs() {
   return (
-    <div className="tabs">
-      <Link href="/admin">Clients</Link>
-      <Link href="/admin/cliniques">Cliniques et vétos</Link>
-      <Link href="/admin/paiements">Paiements</Link>
-      <Link href="/admin/catalogue">Analyses et recommandations</Link>
-    </div>
+    <Tabs
+      items={[
+        { href: '/admin', label: 'Clients' },
+        { href: '/admin/cliniques', label: 'Cliniques et vétos' },
+        { href: '/admin/paiements', label: 'Paiements' },
+        { href: '/admin/prix', label: 'Prix' },
+        { href: '/admin/catalogue', label: 'Analyses et recommandations' },
+        { href: '/admin/apercu', label: 'Aperçu client et véto' },
+        { href: '/?edition=1', label: 'Modifier le site' },
+      ]}
+    />
   );
 }

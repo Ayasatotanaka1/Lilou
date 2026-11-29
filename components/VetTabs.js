@@ -1,11 +1,13 @@
-import Link from 'next/link';
+import Tabs from './Tabs';
 
 export default function VetTabs() {
   return (
-    <div className="tabs">
-      <Link href="/veto">Mes bilans</Link>
-      <Link href="/veto/creneaux">Mes créneaux</Link>
-      <Link href="/veto/contrat">Contrat</Link>
-    </div>
+    <Tabs
+      items={[
+        { href: '/veto', label: 'Mes bilans', also: ['/veto/bilan'] },
+        { href: '/veto/creneaux', label: 'Mes créneaux' },
+        { href: '/veto/contrat', label: 'Contrat' },
+      ]}
+    />
   );
 }
