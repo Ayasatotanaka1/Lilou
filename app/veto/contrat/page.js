@@ -16,7 +16,7 @@ const CLAUSES = [
 ];
 
 export default async function Contrat({ searchParams }) {
-  const { supabase, user, profile } = await requireUser(['veto', 'asv', 'admin']);
+  const { supabase, user, profile } = await requireUser(['veto', 'asv', 'admin'], { view: true });
   const { data: memberships } = await supabase
     .from('clinic_members')
     .select('clinic_id, role, clinics(name, siret)')
